@@ -5,63 +5,65 @@ using UnityEngine;
 public class TankScript : MonoBehaviour
 {
     [Header("Tank Movement")]
-    
     public float moveSpeed;
     public float verticalInput;
     public float horizontalInput;
     public Rigidbody rb;
     public float RotationSpeed;
 
-
-    [Header("Tank shoot")]
-    
+    [Header("Tank Shoot")]
     [SerializeField] GameObject Bullet;
     [SerializeField] float BulletSpeed;
     [SerializeField] Transform spawnPos;
+    [SerializeField] float bulletLifetime = 3f; 
 
-    void checkInput ()
+    void checkInput()
     {
         verticalInput = Input.GetAxis("Vertical");
         horizontalInput = Input.GetAxis("Horizontal");
-        if(verticalInput < 0)
+
+        if (verticalInput < 0)
         {
             horizontalInput = -Input.GetAxis("Horizontal");
         }
 
         if (Input.GetMouseButtonDown(0))
-      {
-          Shoot();
-      }
-
-       
+        {
+            Shoot();
+        }
     }
 
-    void TankMove ()
+    void TankMove()
     {
         Vector3 move = transform.forward * moveSpeed * verticalInput;
         rb.velocity = move;
         transform.Rotate(0, horizontalInput * RotationSpeed, 0);
     }
 
-
-    void Shoot() 
+    void Shoot()
     {
-       GameObject Bulletclone = Instantiate(Bullet, spawnPos.position,  spawnPos.rotation);
-       Rigidbody BulletRb = Bulletclone.GetComponent<Rigidbody>();
-       BulletRb.velocity = spawnPos.forward * moveSpeed * BulletSpeed;
+        GameObject Bulletclone = Instantiate(Bullet, spawnPos.position, spawnPos.rotation);
+        Rigidbody BulletRb = Bulletclone.GetComponent<Rigidbody>();
+        BulletRb.velocity = spawnPos.forward * moveSpeed * BulletSpeed;
+
+        
+        if (Bulletclone != null)
+        {
+            Destroy(Bulletclone, bulletLifetime);
+        }
+
+      
     }
-
-
 
     void Start()
     {
         
     }
 
-    
     void Update()
     {   
         checkInput();
         TankMove();
     }
 }
+
