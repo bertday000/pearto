@@ -15,7 +15,9 @@ public class TankScript : MonoBehaviour
     [SerializeField] GameObject Bullet;
     [SerializeField] float BulletSpeed;
     [SerializeField] Transform spawnPos;
-    [SerializeField] float bulletLifetime = 3f; 
+    [SerializeField] LayerMask aimLayer;
+    [SerializeField] Transform aim;
+    
 
     void checkInput()
     {
@@ -38,6 +40,8 @@ public class TankScript : MonoBehaviour
         Vector3 move = transform.forward * moveSpeed * verticalInput;
         rb.velocity = move;
         transform.Rotate(0, horizontalInput * RotationSpeed, 0);
+
+        transform.GetChild(0).LookAt(aim);
     }
 
     void Shoot()
@@ -45,14 +49,6 @@ public class TankScript : MonoBehaviour
         GameObject Bulletclone = Instantiate(Bullet, spawnPos.position, spawnPos.rotation);
         Rigidbody BulletRb = Bulletclone.GetComponent<Rigidbody>();
         BulletRb.velocity = spawnPos.forward * moveSpeed * BulletSpeed;
-
-        
-        if (Bulletclone != null)
-        {
-            Destroy(Bulletclone, bulletLifetime);
-        }
-
-      
     }
 
     void Start()
@@ -64,6 +60,22 @@ public class TankScript : MonoBehaviour
     {   
         checkInput();
         TankMove();
+        AimTankTop();
     }
+
+
+    void AimTankTop()
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+
+        RaycastHit hit;
+
+        if(Physics.Raycast(ray, out hit, Mathf.Infinity, aimLayer))
+        {
+            aim.position = new Vector3(hit.point.x, hit.point.y, hit.point.z);
+        }
+    }
+
+
 }
 
